@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WilderAudio Promo Hub — Панель релизов, видео-цех и автопостинг</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --panel: #131724;
+      --panel-2: #1a2033;
+      --border: #27304a;
+      --text: #eef2ff;
+      --muted: #8b95b3;
+      --accent: #ff4fd8;
+      --cyan: #00e5ff;
+      --violet: #9d6bff;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1b1335 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 20px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 22px; margin-bottom: 18px;
+    }
+    .brand h1 { font-size: 22px; letter-spacing: 0.4px; }
+    .brand span { color: var(--accent); }
+    .brand p { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 11px; font-size: 12px; color: var(--text); display: inline-flex; align-items: center; gap: 7px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.demo { background: var(--amber); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+      padding: 10px 15px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
+      transition: .15s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--violet); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(255,79,216,.18), rgba(0,229,255,.14));
+      border-color: var(--accent); color: #fff;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    }
+    .chip.active { background: var(--panel-2); color: #fff; border-color: var(--cyan); }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: .15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--cyan); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--violet)); border: none; color: #fff; }
+    .btn-tg { background: #1e3a5f; border-color: #2b5a94; }
+    .btn-vk { background: #1c2e4a; border-color: #3664a8; }
+    .btn-ig { background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); border: none; color: #fff; }
+    .btn-danger { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.4); color: #fca5a5; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .artist-tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--cyan); }
+    .status-pill {
+      font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(34,197,94,.14); color: #86efac;
+      border: 1px solid rgba(34,197,94,.3);
+    }
+    .status-pill.prep { background: rgba(245,158,11,.14); color: #fcd34d; border-color: rgba(245,158,11,.3); }
+    .card h3 { font-size: 17px; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .hook { font-size: 13px; color: #cbd5e1; background: var(--panel-2); padding: 9px 11px; border-radius: 9px; border-left: 3px solid var(--accent); }
+    .links-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .links-row .btn { font-size: 12px; padding: 6px 10px; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border); }
+
+    .panel-box {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    .two-col { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; margin-top: 12px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      color: var(--text); padding: 9px 12px; font-size: 14px; font-family: inherit;
+    }
+    textarea { min-height: 115px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .preview-box {
+      background: #0e1621; border: 1px solid #223045; border-radius: 12px; padding: 14px; margin-top: 10px;
+      font-size: 13px; white-space: pre-wrap;
+    }
+    .tg-inline { display: flex; gap: 8px; margin-top: 10px; }
+    .tg-inline span {
+      flex: 1; text-align: center; background: #23354d; padding: 7px; border-radius: 7px; font-size: 12px; color: #93c5fd;
+    }
+    .vk-preview { background: #19191b; border-color: #2f2f35; }
+
+    .canvas-stage {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    #reelCanvas {
+      width: 288px; height: 512px; border-radius: 18px; border: 2px solid var(--border);
+      background: #06070c; box-shadow: 0 20px 45px rgba(0,0,0,.6);
+    }
+    .rec-bar {
+      width: 100%; max-width: 288px; height: 8px; border-radius: 999px; background: var(--bg); overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .rec-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--accent)); transition: width .1s; }
+
+    .queue-item {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .queue-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; background: #182238; border: 1px solid var(--cyan);
+      color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 999;
+      box-shadow: 0 10px 25px rgba(0,0,0,.45);
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 500;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: 100%; max-width: 520px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .guide-list { padding-left: 18px; font-size: 13px; color: #cbd5e1; margin-top: 8px; }
+    .guide-list li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1><span>WilderAudio</span> Promo Hub</h1>
+      <p>Каталог ИИ-артистов (YouTunes → Яндекс Музыка / ВК / Звук), видео-цех Reels и автопостинг</p>
+    </div>
+    <div class="stats" id="statsBar"></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="catalog">1. Каталог релизов</button>
+    <button class="tab-btn" data-tab="generator">2. Генератор постов и посева</button>
+    <button class="tab-btn" data-tab="video">3. Видео-цех (Reels / Клипы)</button>
+    <button class="tab-btn" data-tab="queue">4. Очередь и история</button>
+    <button class="tab-btn" data-tab="settings">5. Настройки API (TG / ВК / IG)</button>
+  </nav>
+
+  <!-- TAB 1: CATALOG -->
+  <section id="tab-catalog" class="tab-pane active">
+    <div class="toolbar">
+      <div class="chips" id="artistFilters"></div>
+      <button class="btn btn-primary" onclick="openReleaseModal()">+ Добавить релиз с YouTunes</button>
+    </div>
+    <div class="grid" id="releasesGrid"></div>
+  </section>
+
+  <!-- TAB 2: GENERATOR -->
+  <section id="tab-generator" class="tab-pane">
+    <div class="two-col">
+      <div class="panel-box">
+        <h2 style="font-size:17px;">Конструктор промо-поста</h2>
+        <label>Выберите релиз</label>
+        <select id="genRelease"></select>
+
+        <label>Тональность и формат</label>
+        <select id="genStyle">
+          <option value="cyberpunk">Киберпанк / Неон (под «Мою волну»)</option>
+          <option value="lyric">Искренний инди-вайб</option>
+          <option value="hype">Дерзкий анонс премьеры</option>
+          <option value="vk_seed">Питч в музыкальные паблики ВК</option>
+        </select>
+
+        <div style="margin-top:12px;">
+          <button class="btn btn-primary" onclick="generateCopy()">Сгенерировать тексты</button>
+        </div>
+
+        <label>Текст для Telegram (поддерживает HTML &lt;b&gt;, &lt;i&gt;)</label>
+        <textarea id="tgText" oninput="updatePreviews()"></textarea>
+
+        <label>Текст для стены ВКонтакте и подписи Instagram Reels</label>
+        <textarea id="vkText" oninput="updatePreviews()"></textarea>
+
+        <label>Публичная HTTPS-ссылка на MP4-видео (для Instagram Graph API и TikTok PULL_FROM_URL)</label>
+        <input type="text" id="igVideoUrl" placeholder="https://example.com/snippet.mp4 (опционально)" />
+
+        <label>Отложенная публикация (необязательно)</label>
+        <input type="datetime-local" id="scheduleTime" />
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
+          <button class="btn btn-tg" onclick="publishNow('telegram', true)">В Telegram сейчас</button>
+          <button class="btn btn-vk" onclick="publishNow('vk', true)">На стену ВК сейчас</button>
+          <button class="btn btn-ig" onclick="publishNow('instagram', true)">В Instagram Reels (API)</button>
+          <button class="btn" style="background:#111827;border-color:#00f2ea;color:#fff;" onclick="publishNow('tiktok', true)">В TikTok (spectrum API)</button>
+          <button class="btn" onclick="publishBothScheduled()">Запланировать в очередь (TG + ВК)</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-box">
+          <h3 style="font-size:15px;">Предпросмотр: Telegram</h3>
+          <div class="preview-box" id="tgPreview">Нажмите «Сгенерировать тексты»</div>
+          <div class="tg-inline">
+            <span>🎧 Яндекс Музыка</span>
+            <span>🎵 ВК Музыка</span>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3 style="font-size:15px;">Предпросмотр: ВКонтакте / Instagram</h3>
+          <div class="preview-box vk-preview" id="vkPreview">—</div>
+        </div>
+
+        <div class="panel-box">
+          <h3 style="font-size:15px;">Питч в предложки ВК и раскадровка</h3>
+          <div class="preview-box" id="extraPreview" style="font-size:12px;">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: VIDEO STUDIO -->
+  <section id="tab-video" class="tab-pane">
+    <div class="two-col">
+      <div class="panel-box">
+        <h2 style="font-size:17px;">Студия вертикальных сниппетов 9:16 (Reels / VK Клипы / Shorts)</h2>
+        <p class="meta" style="margin-top:4px;">Генерирует ролик со звуком и живым эквалайзером прямо в браузере — без FFmpeg и лишних программ.</p>
+
+        <label>Релиз для видео</label>
+        <select id="vidRelease" onchange="syncVideoRelease()"></select>
+
+        <label>Аудиофайл трека (.mp3, .wav, .ogg)</label>
+        <input type="file" id="vidAudioFile" accept="audio/*" onchange="loadAudioFile(this)" />
+        <div class="meta" id="audioFileInfo" style="margin-top:4px;">Файл не выбран — при тесте заиграет встроенный синт-бит.</div>
+
+        <div class="row-2">
+          <div>
+            <label>Начало хука (секунда)</label>
+            <input type="number" id="vidStartSec" value="0" min="0" step="1" />
+          </div>
+          <div>
+            <label>Длительность клипа (сек)</label>
+            <input type="number" id="vidDuration" value="15" min="5" max="60" step="1" />
+          </div>
+        </div>
+
+        <label>Обложка трека (необязательно — иначе нарисуется неоновая)</label>
+        <input type="file" id="vidCoverFile" accept="image/*" onchange="loadCoverFile(this)" />
+
+        <label>Крупный заголовок-хук поверх видео</label>
+        <input type="text" id="vidHookText" value="Если любишь ночной киберпанк — не свайпай" />
+
+        <label>Цвет неона</label>
+        <select id="vidTheme" onchange="drawIdleFrame()">
+          <option value="pink">Розовый неон + Циан (Лунная кассета)</option>
+          <option value="cyan">Холодный электро (SABLE XIII)</option>
+          <option value="violet">Ночной фиолет (NITRA)</option>
+          <option value="crimson">Алый перегруз (Crimson Desman)</option>
+        </select>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+          <button class="btn" id="btnPreviewVid" onclick="togglePreview()">▶ Предпросмотр</button>
+          <button class="btn btn-primary" id="btnRecordVid" onclick="recordReel()">⏺ Записать ролик со звуком</button>
+          <button class="btn" id="btnDownloadVid" onclick="downloadRecorded()" disabled>💾 Скачать видео</button>
+          <button class="btn btn-tg" id="btnSendVidTg" onclick="sendRecordedToTelegram()" disabled>✈ Отправить Reels в Telegram</button>
+        </div>
+        <p class="meta" id="recStatus" style="margin-top:8px;">Готово к записи. Нажмите «Записать ролик со звуком».</p>
+      </div>
+
+      <div class="panel-box canvas-stage">
+        <canvas id="reelCanvas" width="540" height="960"></canvas>
+        <div class="rec-bar"><div class="rec-fill" id="recFill"></div></div>
+        <div class="meta" style="text-align:center;">Формат 9:16. Готовый файл можно скачать или в один клик закинуть себе в Telegram для моментальной выкладки в Instagram Reels и VK Клипы.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: QUEUE -->
+  <section id="tab-queue" class="tab-pane">
+    <div class="toolbar">
+      <h2 style="font-size:18px;">Очередь автопостинга и история</h2>
+      <button class="btn" onclick="loadState()">Обновить статус</button>
+    </div>
+    <div id="queueList"></div>
+  </section>
+
+  <!-- TAB 5: SETTINGS -->
+  <section id="tab-settings" class="tab-pane">
+    <div class="two-col">
+      <div class="panel-box">
+        <h2 style="font-size:17px;">Подключение Telegram, ВК и Instagram</h2>
+        <p class="meta" style="margin-top:4px;">Без токенов работает демо-режим. Сохраняется локально в вашей папке.</p>
+
+        <label>Telegram Bot Token (от @BotFather)</label>
+        <input type="password" id="cfgTgToken" placeholder="123456789:AAH..." />
+
+        <label>Telegram Chat ID или @username канала (или ваш личный Chat ID для Reels)</label>
+        <input type="text" id="cfgTgChat" placeholder="@wilderaudio_channel или 123456789" />
+
+        <label>VK Access Token (ключ доступа с правом wall)</label>
+        <input type="password" id="cfgVkToken" placeholder="vk1.a.xxxx..." />
+
+        <label>ID группы ВК (только цифры, без минуса)</label>
+        <input type="text" id="cfgVkGroup" placeholder="214567890" />
+
+        <label>Instagram Business Account ID (цифровой ID из Meta Graph API)</label>
+        <input type="text" id="cfgIgId" placeholder="17841400..." />
+
+        <label>Instagram Graph API Access Token</label>
+        <input type="password" id="cfgIgToken" placeholder="EAA..." />
+
+        <label>TikTok Client Key (из раздела Credentials приложения spectrum)</label>
+        <input type="text" id="cfgTtKey" placeholder="aw..." />
+
+        <label>TikTok Client Secret</label>
+        <input type="password" id="cfgTtSecret" placeholder="..." />
+
+        <label>TikTok Access Token (OAuth2 после авторизации в Sandbox/Production)</label>
+        <input type="password" id="cfgTtToken" placeholder="act..." />
+
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="saveConfig()">Сохранить настройки</button>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <h2 style="font-size:17px;">Шпаргалка подключения</h2>
+        <h4 style="margin-top:12px; color:var(--cyan);">1. Telegram-бот (идеально и для канала, и для пересылки Reels):</h4>
+        <ol class="guide-list">
+          <li>Откройте в Telegram <b>@BotFather</b> → команда <code>/newbot</code> → скопируйте токен.</li>
+          <li>Добавьте бота в канал с правом публикации (или просто нажмите ему Start и укажите свой числовой ID, чтобы бот слал готовые Reels в личку).</li>
+        </ol>
+
+        <h4 style="margin-top:12px; color:var(--cyan);">2. Группа ВКонтакте:</h4>
+        <ol class="guide-list">
+          <li>ID группы — цифры из адреса <code>vk.com/club123456</code>.</li>
+          <li>Нужен токен с правом <code>wall</code>.</li>
+        </ol>
+
+        <h4 style="margin-top:12px; color:var(--accent);">3. Instagram Reels (официальный API):</h4>
+        <ol class="guide-list">
+          <li>Переведите аккаунт <b>WilderAudio</b> в режим «Автор» или «Бизнес» и привяжите к странице Facebook.</li>
+          <li>На <code>developers.facebook.com</code> в <i>Graph API Explorer</i> возьмите токен с правами <code>instagram_basic</code> и <code>instagram_content_publish</code>.</li>
+          <li>Или используйте быстрый путь: генерите ролик во вкладке «Видео-цех» → жмите «Отправить Reels в Telegram» → публикуйте с телефона за 5 секунд без всяких токенов Meta.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL: ADD/EDIT RELEASE -->
+<div class="modal-bg" id="releaseModal">
+  <div class="modal">
+    <h2 style="font-size:18px; margin-bottom:6px;">Релиз лейбла WilderAudio</h2>
+    <p class="meta">Если ссылки на Яндекс/ВК не указаны — панель сама соберёт поиск и смарт-визитку.</p>
+    <input type="hidden" id="relId" />
+    <label>Проект / Исполнитель</label>
+    <input type="text" id="relArtist" list="artistsDatalist" placeholder="Лунная кассета, SABLE XIII..." />
+    <datalist id="artistsDatalist"></datalist>
+
+    <label>Название трека или альбома</label>
+    <input type="text" id="relTitle" placeholder="Например: Ночной сигнал" />
+
+    <label>Жанр</label>
+    <input type="text" id="relGenre" placeholder="Синтвейв / Электроника" />
+
+    <label>Статус дистрибуции (YouTunes)</label>
+    <select id="relStatus">
+      <option value="Выпущен">Выпущен</option>
+      <option value="Подготовка">Подготовка</option>
+    </select>
+
+    <label>Ссылка на Яндекс Музыку</label>
+    <input type="text" id="relYa" placeholder="https://music.yandex.ru/album/..." />
+
+    <label>Ссылка на ВК Музыку</label>
+    <input type="text" id="relVk" placeholder="https://vk.com/music/album/..." />
+
+    <label>Ссылка на Звук</label>
+    <input type="text" id="relZvuk" placeholder="https://zvuk.com/release/..." />
+
+    <label>Заметка про хук / настроение для постов</label>
+    <input type="text" id="relHook" placeholder="Например: мощный дроп на 0:45, под ночной город" />
+
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+      <button class="btn" onclick="closeReleaseModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="saveRelease()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const DEFAULT_LOCAL = {
+    config: { tgBotToken: "", tgChatId: "", vkAccessToken: "", vkGroupId: "", igAccountId: "", igAccessToken: "", tiktokClientKey: "", tiktokClientSecret: "", tiktokAccessToken: "" },
+    artists: [
+      { id: "spectrum", name: "Spectrum Hi-Res Pro", genre: "Hi-Res Плеер / AetherGlass / WASAPI" },
+      { id: "lunar", name: "Лунная кассета", genre: "Синтвейв / Неон-поп" },
+      { id: "sable", name: "SABLE XIII", genre: "Дарк-электро / Альтернатива" },
+      { id: "nitra", name: "NITRA", genre: "Электроника / Инди" },
+      { id: "desman", name: "Crimson Desman", genre: "Экспериментальная электроника" }
+    ],
+    releases: [
+      { id: 1, artist: "Лунная кассета", title: "Бриллианты из дата-центра", genre: "Синтвейв / Неон-поп", distributor: "YouTunes", status: "Выпущен", yandexUrl: "https://music.yandex.ru/search?text=%D0%9B%D1%83%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%BA%D0%B0%D1%81%D1%81%D0%B5%D1%82%D0%B0%20%D0%91%D1%80%D0%B8%D0%BB%D0%BB%D0%B8%D0%B0%D0%BD%D1%82%D1%8B", vkUrl: "https://vk.com/audio?q=%D0%9B%D1%83%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%BA%D0%B0%D1%81%D1%81%D0%B5%D1%82%D0%B0%20%D0%91%D1%80%D0%B8%D0%BB%D0%BB%D0%B8%D0%B0%D0%BD%D1%82%D1%8B", zvukUrl: "https://zvuk.com/search?query=%D0%9B%D1%83%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%BA%D0%B0%D1%81%D1%81%D0%B5%D1%82%D0%B0", hookNote: "Припев про холодные серверы и неоновый свет — идеально на 15-сек клип." },
+      { id: 2, artist: "Лунная кассета", title: "Розовый неон", genre: "Синтвейв / Неон-поп", distributor: "YouTunes", status: "Выпущен", yandexUrl: "https://music.yandex.ru/search?text=%D0%9B%D1%83%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%BA%D0%B0%D1%81%D1%81%D0%B5%D1%82%D0%B0%20%D0%A0%D0%BE%D0%B7%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BD%D0%B5%D0%BE%D0%BD", vkUrl: "https://vk.com/audio?q=%D0%9B%D1%83%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%BA%D0%B0%D1%81%D1%81%D0%B5%D1%82%D0%B0%20%D0%A0%D0%BE%D0%B7%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BD%D0%B5%D0%BE%D0%BD", zvukUrl: "https://zvuk.com/search?query=%D0%A0%D0%BE%D0%B7%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BD%D0%B5%D0%BE%D0%BD", hookNote: "Ночная поездка по проспекту под тёплый аналоговый бас." },
+      { id: 3, artist: "SABLE XIII", title: "На разных частотах", genre: "Дарк-электро / Альтернатива", distributor: "YouTunes", status: "Выпущен", yandexUrl: "https://music.yandex.ru/search?text=SABLE%20XIII%20%D0%9D%D0%B0%20%D1%80%D0%B0%D0%B7%D0%BD%D1%8B%D1%85%20%D1%87%D0%B0%D1%81%D1%82%D0%BE%D1%82%D0%B0%D1%85", vkUrl: "https://vk.com/audio?q=SABLE%20XIII%20%D0%9D%D0%B0%20%D1%80%D0%B0%D0%B7%D0%BD%D1%8B%D1%85%20%D1%87%D0%B0%D1%81%D1%82%D0%BE%D1%82%D0%B0%D1%85", zvukUrl: "https://zvuk.com/search?query=SABLE%20XIII", hookNote: "Плотный грув и перегруз — отлично заходит в тёмные эстетичные эдиты." },
+      { id: 4, artist: "SABLE XIII", title: "Посмотри на меня", genre: "Дарк-электро / Альтернатива", distributor: "YouTunes", status: "Выпущен", yandexUrl: "https://music.yandex.ru/search?text=SABLE%20XIII%20%D0%9F%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80%D0%B8%20%D0%BD%D0%B0%20%D0%BC%D0%B5%D0%BD%D1%8F", vkUrl: "https://vk.com/audio?q=SABLE%20XIII%20%D0%9F%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80%D0%B8%20%D0%BD%D0%B0%20%D0%BC%D0%B5%D0%BD%D1%8F", zvukUrl: "https://zvuk.com/search?query=SABLE%20XIII", hookNote: "Эмоциональный хук для вертикальных видео с крупными титрами." },
+      { id: 5, artist: "SABLE XIII", title: "Ты опять в сети", genre: "Дарк-электро / Альтернатива", distributor: "YouTunes", status: "Выпущен", yandexUrl: "https://music.yandex.ru/search?text=SABLE%20XIII%20%D0%A2%D1%8B%20%D0%BE%D0%BF%D1%8F%D1%82%D1%8C%20%D0%B2%20%D1%81%D0%B5%D1%82%D0%B8", vkUrl: "https://vk.com/audio?q=SABLE%20XIII%20%D0%A2%D1%8B%20%D0%BE%D0%BF%D1%8F%D1%82%D1%8C%20%D0%B2%20%D1%81%D0%B5%D1%82%D0%B8", zvukUrl: "https://zvuk.com/search?query=SABLE%20XIII", hookNote: "Ночной онлайн, тревожный синт, цепляет в ленте ВК." },
+      { id: 6, artist: "SABLE XIII", title: "Всё норм", genre: "Дарк-электро / Альтернатива", distributor: "YouTunes", status: "Выпущен", yandexUrl: "https://music.yandex.ru/search?text=SABLE%20XIII%20%D0%92%D1%81%D1%91%20%D0%BD%D0%BE%D1%80%D0%BC", vkUrl: "https://vk.com/audio?q=SABLE%20XIII%20%D0%92%D1%81%D1%91%20%D0%BD%D0%BE%D1%80%D0%BC", zvukUrl: "https://zvuk.com/search?query=SABLE%20XIII", hookNote: "Ироничный бэнгер под короткие скетчи и мемы." },
+      { id: 7, artist: "NITRA", title: "Ночной эфир (Каталог WilderAudio)", genre: "Электроника / Инди", distributor: "YouTunes", status: "Выпущен", yandexUrl: "https://music.yandex.ru/search?text=NITRA%20WilderAudio", vkUrl: "https://vk.com/audio?q=NITRA%20WilderAudio", zvukUrl: "https://zvuk.com/search?query=NITRA", hookNote: "Атмосферный электронный трек для вечерних плейлистов." },
+      { id: 8, artist: "Crimson Desman", title: "Новый релиз (В подготовке на YouTunes)", genre: "Экспериментальная электроника", distributor: "YouTunes", status: "Подготовка", yandexUrl: "https://music.yandex.ru/search?text=Crimson%20Desman", vkUrl: "https://vk.com/audio?q=Crimson%20Desman", zvukUrl: "https://zvuk.com/search?query=Crimson%20Desman", hookNote: "Слот для пресейва и первого тизера перед выгрузкой." },
+      { id: 9, artist: "Spectrum Hi-Res Pro", title: "v2.4.2 (Windows & Android Hi-Res Player)", genre: "Hi-Res Аудио / Direct2D / WASAPI", distributor: "GitHub Release", status: "Выпущен", yandexUrl: "https://music.yandex.ru/search?text=WilderAudio", vkUrl: "https://vk.com/audio?q=WilderAudio", zvukUrl: "https://zvuk.com/search?query=WilderAudio", hookNote: "Нативный C++20/Direct2D Hi-Res плеер: битрейт без потерь, GPU-визуализатор, AetherGlass UI и готовые ролики в Reels_Carbon." }
+    ],
+    posts: []
+  };
+
+  let appState = { artists: [], releases: [], posts: [], config: {} };
+  let activeArtistFilter = "all";
+  let useLocalFallback = (location.protocol === "file:");
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  function switchTab(tabId) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabId));
+    if (tabId === "video") drawIdleFrame();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.style.display = "none", 3600);
+  }
+
+  function getLocalDb() {
+    try {
+      const raw = localStorage.getItem("wilder_promo_db");
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    const copy = JSON.parse(JSON.stringify(DEFAULT_LOCAL));
+    localStorage.setItem("wilder_promo_db", JSON.stringify(copy));
+    return copy;
+  }
+
+  function saveLocalDb(db) {
+    const c = db.config || {};
+    c.tgConnected = Boolean(c.tgBotToken && c.tgChatId);
+    c.vkConnected = Boolean(c.vkAccessToken && c.vkGroupId);
+    c.igConnected = Boolean(c.igAccountId && c.igAccessToken);
+    c.ttConnected = Boolean(c.tiktokClientKey && c.tiktokAccessToken);
+    localStorage.setItem("wilder_promo_db", JSON.stringify(db));
+    return db;
+  }
+
+  function localGenerate(rel, style) {
+    const hook = rel.hookNote || "Свежий саунд с каталога WilderAudio.";
+    const ya = rel.yandexUrl, vk = rel.vkUrl, zvuk = rel.zvukUrl;
+    let tg = "", vkPost = "";
+    if (style === "cyberpunk") {
+      tg = `<b>${rel.artist} — «${rel.title}»</b>\n\nНеон, холодный бас и никакой пощады алгоритмам. ${hook}\n\nЖми лайк в <b>Яндекс Музыке</b>, чтобы закинуть трек в «Мою волну» ⚡\n\n#WilderAudio #синтвейв #новаямузыка`;
+      vkPost = `${rel.artist} — «${rel.title}» [${rel.genre}]\n\n${hook}\nДобавляйте трек в аудиозаписи ВК и кидайте в «Мою волну» на Яндексе.\n\nЯндекс Музыка: ${ya}\nВК Музыка: ${vk}\nЗвук: ${zvuk}\n\n#WilderAudio #новаямузыка`;
+    } else if (style === "lyric") {
+      tg = `<b>${rel.artist} — «${rel.title}»</b>\n\nИногда хватает одного трека, чтобы ночная дорога стала тише. ${hook}\n\n#WilderAudio #релиз`;
+      vkPost = `${rel.artist} — «${rel.title}»\n\n${hook}\nСлушайте там, где удобно:\nЯндекс Музыка: ${ya}\nВК Музыка: ${vk}\n\n#WilderAudio`;
+    } else if (style === "hype") {
+      tg = `🔥 <b>НОВЫЙ РЕЛИЗ: ${rel.artist} — «${rel.title}»</b>\n\nТрек уже на витринах. ${hook}\n\nВыкручивай громкость 👇\n\n#WilderAudio #премьера`;
+      vkPost = `🔥 ПРЕМЬЕРА! ${rel.artist} — «${rel.title}»\n\nУже на всех площадках! ${hook}\n🎧 Яндекс Музыка: ${ya}\n🎧 ВК Музыка: ${vk}\n\n#премьера #WilderAudio`;
+    } else {
+      tg = `<b>Питч для ${rel.artist} — «${rel.title}»</b>\n\nПривет! Делюсь свежим треком от WilderAudio (${rel.genre}). ${hook}`;
+      vkPost = `Здравствуйте! Предлагаю к публикации релиз ${rel.artist} — «${rel.title}» (${rel.genre}, WilderAudio).\n\n${hook}\nЯндекс Музыка: ${ya}\nВК Музыка: ${vk}`;
+    }
+    return {
+      telegram: tg,
+      vk: vkPost,
+      vkSeed: `Привет! Зацените свежий релиз «${rel.title}» от ${rel.artist} (WilderAudio).\nВК: ${vk}\nЯндекс: ${ya}`,
+      clipScript: `🎬 Раскадровка 15-сек Reels / VK Клипа:\n00:00–00:03 — Заголовок: «Не свайпай, если любишь ночной вайб»\n00:03–00:11 — Хук «${rel.title}» + живой спектр\n00:11–00:15 — Плашка: «Уже в Яндекс Музыке и ВК»`
+    };
+  }
+
+  async function api(path, data) {
+    if (!useLocalFallback) {
+      try {
+        const opts = data ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        } : { method: "GET" };
+        const res = await fetch(path, opts);
+        if (res.ok) return await res.json();
+      } catch {
+        useLocalFallback = true;
+      }
+    }
+
+    const db = saveLocalDb(getLocalDb());
+    if (path === "/api/state") return db;
+    if (path === "/api/config") {
+      db.config = { ...db.config, ...data };
+      return saveLocalDb(db);
+    }
+    if (path === "/api/generate") {
+      const rel = db.releases.find(r => r.id === Number(data.releaseId)) || db.releases[0];
+      return localGenerate(rel, data.style);
+    }
+    if (path === "/api/release") {
+      if (data.action === "delete") {
+        db.releases = db.releases.filter(r => r.id !== Number(data.id));
+      } else {
+        const q = encodeURIComponent(`${data.artist} ${data.title}`);
+        const obj = {
+          id: data.id || (Math.max(0, ...db.releases.map(r => r.id)) + 1),
+          artist: data.artist, title: data.title, genre: data.genre || "Электроника",
+          distributor: "YouTunes", status: data.status || "Выпущен",
+          yandexUrl: data.yandexUrl || `https://music.yandex.ru/search?text=${q}`,
+          vkUrl: data.vkUrl || `https://vk.com/audio?q=${q}`,
+          zvukUrl: data.zvukUrl || `https://zvuk.com/search?query=${q}`,
+          hookNote: data.hookNote || ""
+        };
+        const idx = db.releases.findIndex(r => r.id === obj.id);
+        if (idx >= 0) db.releases[idx] = obj; else db.releases.unshift(obj);
+      }
+      return saveLocalDb(db);
+    }
+    if (path === "/api/post/delete") {
+      db.posts = db.posts.filter(p => p.id !== Number(data.id));
+      return saveLocalDb(db);
+    }
+    if (path === "/api/publish") {
+      const rel = db.releases.find(r => r.id === Number(data.releaseId));
+      const post = {
+        id: Date.now(),
+        releaseId: data.releaseId,
+        releaseTitle: rel ? `${rel.artist} — ${rel.title}` : "WilderAudio",
+        channel: data.channel,
+        text: data.text,
+        status: data.immediate ? "demo_sent" : "scheduled",
+        createdAt: new Date().toLocaleString("ru-RU"),
+        info: data.immediate ? "Автономный режим (для прямого API запустите start.bat)" : `Запланировано на ${data.scheduleTime}`
+      };
+      if (data.immediate && data.channel === "telegram" && db.config.tgBotToken && db.config.tgChatId) {
+        try {
+          const r = await fetch(`https://api.telegram.org/bot${db.config.tgBotToken}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: db.config.tgChatId, text: data.text, parse_mode: "HTML" })
+          });
+          const jr = await r.json();
+          if (jr.ok) { post.status = "sent"; post.info = `Отправлено в Telegram (id: ${jr.result.message_id})`; }
+        } catch (e) { post.status = "failed"; post.info = e.message; }
+      }
+      db.posts.unshift(post);
+      saveLocalDb(db);
+      return { result: { info: post.info }, post, state: db };
+    }
+    return db;
+  }
+
+  async function loadState() {
+    appState = await api("/api/state");
+    renderAll();
+  }
+
+  function renderAll() {
+    renderStats();
+    renderFilters();
+    renderReleases();
+    renderReleaseSelect();
+    renderQueue();
+    renderSettings();
+  }
+
+  function renderStats() {
+    const cfg = appState.config || {};
+    document.getElementById("statsBar").innerHTML = `
+      <span class="badge">Проектов: <b>${appState.artists.length}</b></span>
+      <span class="badge">Релизов: <b>${appState.releases.length}</b></span>
+      <span class="badge"><span class="dot ${cfg.tgConnected ? "on" : "demo"}"></span>TG: ${cfg.tgConnected ? "онлайн" : "демо"}</span>
+      <span class="badge"><span class="dot ${cfg.vkConnected ? "on" : "demo"}"></span>ВК: ${cfg.vkConnected ? "онлайн" : "демо"}</span>
+      <span class="badge"><span class="dot ${cfg.igConnected ? "on" : "demo"}"></span>IG: ${cfg.igConnected ? "онлайн" : "через TG/демо"}</span>
+      <span class="badge"><span class="dot ${cfg.ttConnected ? "on" : "demo"}"></span>TikTok: ${cfg.ttConnected ? "онлайн" : "демо"}</span>
+    `;
+  }
+
+  function renderFilters() {
+    const box = document.getElementById("artistFilters");
+    const dl = document.getElementById("artistsDatalist");
+    dl.innerHTML = appState.artists.map(a => `<option value="${esc(a.name)}">`).join("");
+
+    let html = `<button class="chip ${activeArtistFilter === 'all' ? 'active' : ''}" onclick="setFilter('all')">Все проекты (${appState.releases.length})</button>`;
+    appState.artists.forEach(a => {
+      const cnt = appState.releases.filter(r => r.artist === a.name).length;
+      html += `<button class="chip ${activeArtistFilter === a.name ? 'active' : ''}" onclick="setFilter('${esc(a.name)}')">${esc(a.name)} (${cnt})</button>`;
+    });
+    box.innerHTML = html;
+  }
+
+  function setFilter(name) {
+    activeArtistFilter = name;
+    renderFilters();
+    renderReleases();
+  }
+
+  function renderReleases() {
+    const grid = document.getElementById("releasesGrid");
+    const list = activeArtistFilter === "all"
+      ? appState.releases
+      : appState.releases.filter(r => r.artist === activeArtistFilter);
+
+    grid.innerHTML = list.map(r => `
+      <div class="card">
+        <div class="card-top">
+          <span class="artist-tag">${esc(r.artist)}</span>
+          <span class="status-pill ${r.status === 'Подготовка' ? 'prep' : ''}">${esc(r.status)} · ${esc(r.distributor)}</span>
+        </div>
+        <h3>${esc(r.title)}</h3>
+        <div class="meta">${esc(r.genre)}</div>
+        <div class="hook">${esc(r.hookNote || "Готов к промо на витринах.")}</div>
+        <div class="links-row">
+          <a class="btn" href="${esc(r.yandexUrl)}" target="_blank">Яндекс Музыка</a>
+          <a class="btn" href="${esc(r.vkUrl)}" target="_blank">ВК Музыка</a>
+          <a class="btn" href="${esc(r.zvukUrl)}" target="_blank">Звук</a>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" onclick="openInGenerator(${r.id})">Промо-пост</button>
+          <button class="btn" onclick="openInVideo(${r.id})">🎬 Сделать Reels</button>
+          <button class="btn" onclick="copySmartCard(${r.id})">Визитка</button>
+          <button class="btn" onclick="openReleaseModal(${r.id})">Изм.</button>
+          <button class="btn btn-danger" onclick="deleteRelease(${r.id})">×</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderReleaseSelect() {
+    const opts = appState.releases.map(r => `<option value="${r.id}">${esc(r.artist)} — ${esc(r.title)}</option>`).join("");
+    ["genRelease", "vidRelease"].forEach(id => {
+      const sel = document.getElementById(id);
+      const prev = sel.value;
+      sel.innerHTML = opts;
+      if (prev && appState.releases.some(r => String(r.id) === prev)) sel.value = prev;
+    });
+  }
+
+  function renderQueue() {
+    const box = document.getElementById("queueList");
+    if (!appState.posts.length) {
+      box.innerHTML = `<div class="panel-box meta">Очередь пока пуста. Сгенерируйте пост или запишите Reels во вкладке «Видео-цех».</div>`;
+      return;
+    }
+    const statusMap = {
+      sent: "✅ Отправлено",
+      demo_sent: "🧪 Демо-отправка (нет токена)",
+      scheduled: "⏰ В очереди по расписанию",
+      failed: "❌ Ошибка отправки"
+    };
+    const chMap = { telegram: "Telegram", vk: "ВКонтакте", instagram: "Instagram Reels", tiktok: "TikTok (spectrum)" };
+    box.innerHTML = appState.posts.map(p => `
+      <div class="queue-item">
+        <div class="queue-head">
+          <div>
+            <b>${chMap[p.channel] || esc(p.channel)}</b> · ${esc(p.releaseTitle)}
+            <span class="meta" style="margin-left:8px;">${esc(p.createdAt)}</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge">${statusMap[p.status] || esc(p.status)}</span>
+            <button class="btn btn-danger" onclick="deletePost(${p.id})">Удалить</button>
+          </div>
+        </div>
+        <div class="preview-box" style="margin-top:0;">${esc(p.text)}</div>
+        ${p.info ? `<div class="meta">${esc(p.info)}</div>` : ''}
+      </div>
+    `).join("");
+  }
+
+  function renderSettings() {
+    const c = appState.config || {};
+    document.getElementById("cfgTgToken").value  = c.tgBotToken || "";
+    document.getElementById("cfgTgChat").value   = c.tgChatId || "";
+    document.getElementById("cfgVkToken").value  = c.vkAccessToken || "";
+    document.getElementById("cfgVkGroup").value  = c.vkGroupId || "";
+    document.getElementById("cfgIgId").value     = c.igAccountId || "";
+    document.getElementById("cfgIgToken").value  = c.igAccessToken || "";
+    document.getElementById("cfgTtKey").value    = c.tiktokClientKey || "";
+    document.getElementById("cfgTtSecret").value = c.tiktokClientSecret || "";
+    document.getElementById("cfgTtToken").value  = c.tiktokAccessToken || "";
+  }
+
+  async function openInGenerator(id) {
+    document.getElementById("genRelease").value = String(id);
+    switchTab("generator");
+    await generateCopy();
+  }
+
+  function openInVideo(id) {
+    document.getElementById("vidRelease").value = String(id);
+    syncVideoRelease();
+    switchTab("video");
+  }
+
+  async function generateCopy() {
+    const releaseId = Number(document.getElementById("genRelease").value);
+    const style = document.getElementById("genStyle").value;
+    const res = await api("/api/generate", { releaseId, style });
+    document.getElementById("tgText").value = res.telegram || "";
+    document.getElementById("vkText").value = res.vk || "";
+    document.getElementById("extraPreview").textContent = (res.vkSeed || "") + "\n\n" + (res.clipScript || "");
+    updatePreviews();
+    showToast("Тексты сгенерированы");
+  }
+
+  function updatePreviews() {
+    const tg = document.getElementById("tgText").value;
+    const vk = document.getElementById("vkText").value;
+    document.getElementById("tgPreview").innerHTML = tg
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/&lt;b&gt;/g, "<b>").replace(/&lt;\/b&gt;/g, "</b>")
+      .replace(/&lt;i&gt;/g, "<i>").replace(/&lt;\/i&gt;/g, "</i>");
+    document.getElementById("vkPreview").textContent = vk;
+  }
+
+  async function publishNow(channel, immediate) {
+    const releaseId = Number(document.getElementById("genRelease").value);
+    const text = channel === "telegram"
+      ? document.getElementById("tgText").value
+      : document.getElementById("vkText").value;
+    const scheduleTime = document.getElementById("scheduleTime").value;
+    const videoUrl = document.getElementById("igVideoUrl").value.trim();
+    if (!text.trim()) { showToast("Сначала сгенерируйте или введите текст"); return; }
+
+    const res = await api("/api/publish", { releaseId, channel, text, immediate, scheduleTime, videoUrl });
+    appState = res.state;
+    renderAll();
+    showToast(res.result.info || "Готово");
+  }
+
+  async function publishBothScheduled() {
+    const scheduleTime = document.getElementById("scheduleTime").value;
+    if (!scheduleTime) { showToast("Укажите дату и время публикации"); return; }
+    await publishNow("telegram", false);
+    await publishNow("vk", false);
+    switchTab("queue");
+  }
+
+  async function copySmartCard(id) {
+    const r = appState.releases.find(x => x.id === id);
+    if (!r) return;
+    const cardText = `${r.artist} — «${r.title}» (WilderAudio)\n🎧 Яндекс Музыка: ${r.yandexUrl}\n🎵 ВК Музыка: ${r.vkUrl}\n🔊 Звук: ${r.zvukUrl}`;
+    await navigator.clipboard.writeText(cardText);
+    showToast("Мультиссылка скопирована в буфер");
+  }
+
+  function openReleaseModal(id) {
+    const r = id ? appState.releases.find(x => x.id === id) : null;
+    document.getElementById("relId").value     = r ? r.id : "";
+    document.getElementById("relArtist").value = r ? r.artist : "Лунная кассета";
+    document.getElementById("relTitle").value  = r ? r.title : "";
+    document.getElementById("relGenre").value  = r ? r.genre : "Синтвейв / Неон-поп";
+    document.getElementById("relStatus").value = r ? r.status : "Выпущен";
+    document.getElementById("relYa").value     = r ? r.yandexUrl : "";
+    document.getElementById("relVk").value     = r ? r.vkUrl : "";
+    document.getElementById("relZvuk").value   = r ? r.zvukUrl : "";
+    document.getElementById("relHook").value   = r ? r.hookNote : "";
+    document.getElementById("releaseModal").classList.add("open");
+  }
+
+  function closeReleaseModal() {
+    document.getElementById("releaseModal").classList.remove("open");
+  }
+
+  async function saveRelease() {
+    const payload = {
+      action: "save",
+      id: document.getElementById("relId").value ? Number(document.getElementById("relId").value) : null,
+      artist: document.getElementById("relArtist").value.trim() || "WilderAudio",
+      title: document.getElementById("relTitle").value.trim() || "Без названия",
+      genre: document.getElementById("relGenre").value.trim(),
+      status: document.getElementById("relStatus").value,
+      yandexUrl: document.getElementById("relYa").value.trim(),
+      vkUrl: document.getElementById("relVk").value.trim(),
+      zvukUrl: document.getElementById("relZvuk").value.trim(),
+      hookNote: document.getElementById("relHook").value.trim()
+    };
+    appState = await api("/api/release", payload);
+    closeReleaseModal();
+    renderAll();
+    showToast("Релиз сохранён");
+  }
+
+  async function deleteRelease(id) {
+    appState = await api("/api/release", { action: "delete", id });
+    renderAll();
+    showToast("Релиз удалён");
+  }
+
+  async function deletePost(id) {
+    appState = await api("/api/post/delete", { id });
+    renderAll();
+  }
+
+  async function saveConfig() {
+    appState = await api("/api/config", {
+      tgBotToken: document.getElementById("cfgTgToken").value.trim(),
+      tgChatId: document.getElementById("cfgTgChat").value.trim(),
+      vkAccessToken: document.getElementById("cfgVkToken").value.trim(),
+      vkGroupId: document.getElementById("cfgVkGroup").value.trim(),
+      igAccountId: document.getElementById("cfgIgId").value.trim(),
+      igAccessToken: document.getElementById("cfgIgToken").value.trim(),
+      tiktokClientKey: document.getElementById("cfgTtKey").value.trim(),
+      tiktokClientSecret: document.getElementById("cfgTtSecret").value.trim(),
+      tiktokAccessToken: document.getElementById("cfgTtToken").value.trim()
+    });
+    renderAll();
+    showToast("Настройки API сохранены");
+  }
+
+  function esc(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // ===== VIDEO STUDIO (CANVAS 9:16 + WEB AUDIO + MEDIARECORDER) =====
+  let loadedAudioUrl = null;
+  let loadedCoverImg = null;
+  let recordedBlob = null;
+  let isPlaying = false;
+  let isRecording = false;
+  let animReq = null;
+  let audioCtx = null;
+  let analyser = null;
+  let audioEl = null;
+  let synthTimer = null;
+  let particles = Array.from({ length: 36 }, () => ({
+    x: Math.random() * 540, y: Math.random() * 960, r: 1.5 + Math.random() * 3, v: 0.5 + Math.random() * 1.8
+  }));
+
+  const THEMES = {
+    pink:    { a: "#ff4fd8", b: "#00e5ff", bg1: "#1c0928", bg2: "#080b14" },
+    cyan:    { a: "#00e5ff", b: "#3b82f6", bg1: "#071b2e", bg2: "#06080f" },
+    violet:  { a: "#9d6bff", b: "#ff4fd8", bg1: "#180d33", bg2: "#07070f" },
+    crimson: { a: "#ff5e3a", b: "#f59e0b", bg1: "#2a0a0a", bg2: "#0a0709" }
+  };
+
+  function syncVideoRelease() {
+    const relId = Number(document.getElementById("vidRelease").value);
+    const rel = appState.releases.find(r => r.id === relId);
+    if (rel && rel.hookNote) {
+      document.getElementById("vidHookText").value = rel.hookNote.split("—")[0].trim();
+    }
+    drawIdleFrame();
+  }
+
+  function loadAudioFile(input) {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    if (loadedAudioUrl) URL.revokeObjectURL(loadedAudioUrl);
+    loadedAudioUrl = URL.createObjectURL(f);
+    document.getElementById("audioFileInfo").textContent = `Загружен трек: ${f.name} (${(f.size / 1048576).toFixed(1)} МБ)`;
+  }
+
+  function loadCoverFile(input) {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    const img = new Image();
+    img.onload = () => { loadedCoverImg = img; drawIdleFrame(); };
+    img.src = URL.createObjectURL(f);
+  }
+
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(/\s+/);
+    let line = "";
+    let curY = y;
+    for (let i = 0; i < words.length; i++) {
+      const test = line + words[i] + " ";
+      if (ctx.measureText(test).width > maxWidth && i > 0) {
+        ctx.fillText(line.trim(), x, curY);
+        line = words[i] + " ";
+        curY += lineHeight;
+      } else {
+        line = test;
+      }
+    }
+    if (line.trim()) ctx.fillText(line.trim(), x, curY);
+  }
+
+  function drawReelFrame(freqData, elapsedSec, totalSec) {
+    const canvas = document.getElementById("reelCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const theme = THEMES[document.getElementById("vidTheme").value] || THEMES.pink;
+    const relId = Number(document.getElementById("vidRelease").value);
+    const rel = appState.releases.find(r => r.id === relId) || { artist: "WilderAudio", title: "Новый релиз" };
+    const hookText = document.getElementById("vidHookText").value.trim();
+
+    let bass = 0;
+    if (freqData && freqData.length) {
+      for (let i = 0; i < 12; i++) bass += freqData[i];
+      bass = (bass / 12) / 255;
+    } else {
+      bass = 0.25 + 0.15 * Math.sin(elapsedSec * 4);
+    }
+
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, theme.bg1);
+    grad.addColorStop(1, theme.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Неоновое свечение
+    const glow = ctx.createRadialGradient(W / 2, 340, 20, W / 2, 340, 220 + bass * 80);
+    glow.addColorStop(0, theme.a + "55");
+    glow.addColorStop(1, "transparent");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Частицы
+    particles.forEach(p => {
+      p.y -= p.v * (1 + bass * 2);
+      if (p.y < 0) { p.y = H; p.x = Math.random() * W; }
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Плашка лейбла сверху
+    ctx.fillStyle = "rgba(255,255,255,0.09)";
+    ctx.fillRect(150, 48, 240, 34);
+    ctx.strokeStyle = theme.b;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(150, 48, 240, 34);
+    ctx.fillStyle = "#eef2ff";
+    ctx.font = "bold 14px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("WILDERAUDIO LABEL", W / 2, 70);
+
+    // Заголовок-хук
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 24px Segoe UI, sans-serif";
+    wrapCanvasText(ctx, hookText, W / 2, 125, 460, 30);
+
+    // Обложка 280x280 с пульсацией от баса
+    const size = 260 + bass * 26;
+    const cx = W / 2 - size / 2;
+    const cy = 350 - size / 2;
+    ctx.save();
+    ctx.shadowColor = theme.a;
+    ctx.shadowBlur = 24 + bass * 20;
+    if (loadedCoverImg) {
+      ctx.drawImage(loadedCoverImg, cx, cy, size, size);
+    } else {
+      const cg = ctx.createLinearGradient(cx, cy, cx + size, cy + size);
+      cg.addColorStop(0, theme.a);
+      cg.addColorStop(1, theme.b);
+      ctx.fillStyle = cg;
+      ctx.fillRect(cx, cy, size, size);
+      ctx.fillStyle = "rgba(10,12,20,0.65)";
+      ctx.fillRect(cx + 16, cy + 16, size - 32, size - 32);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 28px Segoe UI, sans-serif";
+      ctx.fillText(rel.artist.toUpperCase(), W / 2, 345);
+      ctx.fillStyle = theme.b;
+      ctx.font = "16px Segoe UI, sans-serif";
+      ctx.fillText("YOUTUNES · STREAMING", W / 2, 378);
+    }
+    ctx.restore();
+
+    // Название артиста и трека
+    ctx.fillStyle = theme.b;
+    ctx.font = "bold 22px Segoe UI, sans-serif";
+    ctx.fillText(rel.artist, W / 2, 545);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 30px Segoe UI, sans-serif";
+    wrapCanvasText(ctx, `«${rel.title}»`, W / 2, 588, 470, 36);
+
+    // Эквалайзер (36 полос)
+    const bars = 36;
+    const barW = 9;
+    const gap = 4;
+    const startX = (W - bars * (barW + gap)) / 2;
+    const baseY = 765;
+    for (let i = 0; i < bars; i++) {
+      const val = freqData ? (freqData[i * 2] || 20) / 255 : (0.2 + 0.5 * Math.abs(Math.sin(elapsedSec * 5 + i * 0.4)));
+      const bh = 12 + val * 110;
+      const bg = ctx.createLinearGradient(0, baseY - bh, 0, baseY);
+      bg.addColorStop(0, theme.a);
+      bg.addColorStop(1, theme.b);
+      ctx.fillStyle = bg;
+      ctx.fillRect(startX + i * (barW + gap), baseY - bh, barW, bh);
+    }
+
+    // Призыв к действию внизу
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.fillRect(60, 825, W - 120, 62);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 18px Segoe UI, sans-serif";
+    ctx.fillText("🎧 Слушай на Яндекс Музыке и в ВК", W / 2, 853);
+    ctx.fillStyle = theme.b;
+    ctx.font = "14px Segoe UI, sans-serif";
+    ctx.fillText("Ставь лайк для попадания в «Мою волну»", W / 2, 876);
+
+    // Прогресс-полоска снизу
+    if (totalSec > 0) {
+      const pct = Math.min(1, elapsedSec / totalSec);
+      ctx.fillStyle = theme.a;
+      ctx.fillRect(0, H - 6, W * pct, 6);
+    }
+  }
+
+  function drawIdleFrame() {
+    drawReelFrame(null, 0, 0);
+  }
+
+  function stopMediaEngine() {
+    isPlaying = false;
+    cancelAnimationFrame(animReq);
+    clearInterval(synthTimer);
+    if (audioEl) { audioEl.pause(); audioEl = null; }
+    if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+    document.getElementById("btnPreviewVid").textContent = "▶ Предпросмотр";
+  }
+
+  function startAudioGraph(startSec, forRecording) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 128;
+    const dest = forRecording ? audioCtx.createMediaStreamDestination() : null;
+
+    if (loadedAudioUrl) {
+      audioEl = new Audio(loadedAudioUrl);
+      audioEl.crossOrigin = "anonymous";
+      audioEl.currentTime = startSec;
+      const src = audioCtx.createMediaElementSource(audioEl);
+      src.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      if (dest) src.connect(dest);
+      audioEl.play();
+    } else {
+      // Встроенный синтвейв-бит для теста, если пользователь ещё не выбрал файл
+      const master = audioCtx.createGain();
+      master.gain.value = 0.25;
+      master.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      if (dest) master.connect(dest);
+      let step = 0;
+      const notes = [110, 110, 130.8, 146.8, 98, 98, 130.8, 164.8];
+      const playTick = () => {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.value = notes[step % notes.length];
+        g.gain.setValueAtTime(0.35, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.22);
+        osc.connect(g); g.connect(master);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.23);
+        step++;
+      };
+      playTick();
+      synthTimer = setInterval(playTick, 250);
+    }
+    return dest;
+  }
+
+  function togglePreview() {
+    if (isRecording) return;
+    if (isPlaying) { stopMediaEngine(); return; }
+    isPlaying = true;
+    document.getElementById("btnPreviewVid").textContent = "⏹ Стоп";
+    const startSec = Number(document.getElementById("vidStartSec").value) || 0;
+    const dur = Number(document.getElementById("vidDuration").value) || 15;
+    startAudioGraph(startSec, false);
+    const freq = new Uint8Array(analyser.frequencyBinCount);
+    const t0 = performance.now();
+
+    const loop = () => {
+      if (!isPlaying) return;
+      const elapsed = (performance.now() - t0) / 1000;
+      analyser.getByteFrequencyData(freq);
+      drawReelFrame(freq, elapsed % dur, dur);
+      animReq = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  function recordReel() {
+    if (isRecording) return;
+    stopMediaEngine();
+    isRecording = true;
+    isPlaying = true;
+    recordedBlob = null;
+    document.getElementById("btnDownloadVid").disabled = true;
+    document.getElementById("btnSendVidTg").disabled = true;
+
+    const startSec = Number(document.getElementById("vidStartSec").value) || 0;
+    const dur = Math.max(5, Math.min(60, Number(document.getElementById("vidDuration").value) || 15));
+    const dest = startAudioGraph(startSec, true);
+
+    const canvas = document.getElementById("reelCanvas");
+    const canvasStream = canvas.captureStream(30);
+    const combined = new MediaStream([
+      ...canvasStream.getVideoTracks(),
+      ...dest.stream.getAudioTracks()
+    ]);
+
+    const mime = MediaRecorder.isTypeSupported("video/mp4")
+      ? "video/mp4"
+      : (MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus") ? "video/webm;codecs=vp9,opus" : "video/webm");
+    const rec = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 3500000 });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    rec.onstop = () => {
+      recordedBlob = new Blob(chunks, { type: mime });
+      isRecording = false;
+      stopMediaEngine();
+      document.getElementById("recFill").style.width = "100%";
+      document.getElementById("btnDownloadVid").disabled = false;
+      document.getElementById("btnSendVidTg").disabled = false;
+      document.getElementById("recStatus").textContent = `Готово! Записано ${(recordedBlob.size / 1048576).toFixed(2)} МБ (${mime.includes("mp4") ? "MP4" : "WebM"}). Можно скачивать или слать в Telegram.`;
+      showToast("Видео-сниппет записан!");
+    };
+
+    rec.start(250);
+    const freq = new Uint8Array(analyser.frequencyBinCount);
+    const t0 = performance.now();
+
+    const loop = () => {
+      if (!isRecording) return;
+      const elapsed = (performance.now() - t0) / 1000;
+      document.getElementById("recFill").style.width = Math.min(100, (elapsed / dur) * 100) + "%";
+      document.getElementById("recStatus").textContent = `Идёт запись Reels: ${elapsed.toFixed(1)} / ${dur} сек...`;
+      analyser.getByteFrequencyData(freq);
+      drawReelFrame(freq, elapsed, dur);
+      if (elapsed >= dur) {
+        rec.stop();
+        return;
+      }
+      animReq = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  function downloadRecorded() {
+    if (!recordedBlob) return;
+    const relId = Number(document.getElementById("vidRelease").value);
+    const rel = appState.releases.find(r => r.id === relId) || { artist: "WilderAudio", title: "snippet" };
+    const ext = recordedBlob.type.includes("mp4") ? "mp4" : "webm";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(recordedBlob);
+    a.download = `${rel.artist} - ${rel.title} (Reels).${ext}`;
+    a.click();
+  }
+
+  async function sendRecordedToTelegram() {
+    if (!recordedBlob) { showToast("Сначала запишите видео"); return; }
+    const cfg = appState.config || {};
+    if (!cfg.tgBotToken || !cfg.tgChatId) {
+      showToast("Укажите Telegram Bot Token и Chat ID во вкладке «Настройки API»");
+      switchTab("settings");
+      return;
+    }
+
+    const relId = Number(document.getElementById("vidRelease").value);
+    const rel = appState.releases.find(r => r.id === relId) || { artist: "WilderAudio", title: "Релиз", yandexUrl: "", vkUrl: "" };
+    const caption = `🎬 Готовый Reels/Клип: ${rel.artist} — «${rel.title}»\n\nЯндекс Музыка: ${rel.yandexUrl}\nВК Музыка: ${rel.vkUrl}\n\n#WilderAudio #новаямузыка #reels`;
+    const ext = recordedBlob.type.includes("mp4") ? "mp4" : "webm";
+
+    const fd = new FormData();
+    fd.append("chat_id", cfg.tgChatId);
+    fd.append("caption", caption);
+    fd.append("video", recordedBlob, `reel.${ext}`);
+
+    document.getElementById("recStatus").textContent = "Отправка видео в Telegram...";
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${cfg.tgBotToken}/sendVideo`, { method: "POST", body: fd });
+      const jr = await r.json();
+      if (jr.ok) {
+        document.getElementById("recStatus").textContent = `✅ Видео отправлено в Telegram (message_id: ${jr.result.message_id})`;
+        showToast("Reels отправлен в Telegram!");
+      } else {
+        document.getElementById("recStatus").textContent = `❌ Ошибка Telegram: ${jr.description}`;
+      }
+    } catch (e) {
+      document.getElementById("recStatus").textContent = `❌ Сбой сети: ${e.message}`;
+    }
+  }
+
+  loadState().then(() => {
+    if (appState.releases.length) {
+      generateCopy();
+      syncVideoRelease();
+    }
+  });
+</script>
+</body>
+</html>
