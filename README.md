@@ -1,1 +1,1 @@
-# specrum-promo
+# spectrum-promo
